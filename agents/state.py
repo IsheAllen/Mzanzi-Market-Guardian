@@ -1,48 +1,44 @@
-from pydantic import BaseModel
-from typing import Optional, Any, Dict, List
+# agents/state.py
+from pydantic import BaseModel, Field
+from typing import Optional, Dict, Any, List
 
-class Raw(BaseModel):
+
+class RawInput(BaseModel):
+    url: Optional[str] = None
     html: Optional[str] = None
+    image_bytes: Optional[bytes] = None
+    image_mime: Optional[str] = None
     ocr_text: Optional[str] = None
-    meta: Dict[str, Any] = {}
+    meta: Dict[str, Any] = Field(default_factory=dict)
 
-class Struct(BaseModel):
+
+class ExtractedStruct(BaseModel):
     category: Optional[str] = None
-    fields: Dict[str, Any] = {}
+    fields: Dict[str, Any] = Field(default_factory=dict)
     price: Optional[float] = None
     currency: Optional[str] = None
     location: Optional[str] = None
-    seller: Dict[str, Any] = {}
+    seller: Dict[str, Any] = Field(default_factory=dict)
     confidence: float = 0.0
 
-class OSINT(BaseModel):
-    factors: List[Dict[str, Any]] = []
-    evidence: List[Dict[str, Any]] = []
-
-class Comps(BaseModel):
-    items: List[Dict[str, Any]] = []
-    stats: Dict[str, Any] = {}
 
 class Risk(BaseModel):
-    score: int = 0
-    label: Optional[str] = None
-    rationale: List[str] = []
+    score: int = 55
+    label: str = "Review"
+    rationale: List[str] = Field(default_factory=lambda: ["init"])
+
 
 class Report(BaseModel):
     url: Optional[str] = None
     pdf_url: Optional[str] = None
 
-class Budget(BaseModel):
-    tokens_used: int = 0
-    api_spend: float = 0.0
 
 class ListingState(BaseModel):
-    input: Dict[str, Any]
-    raw: Raw = Raw()
-    struct: Struct = Struct()
-    osint: OSINT = OSINT()
-    comps: Comps = Comps()
-    risk: Risk = Risk()
-    report: Report = Report()
-    budget: Budget = Budget()
-    traces: Dict[str, Any] = {}
+    text: Optional[str] = None
+    image_bytes: Optional[bytes] = None
+
+    struct: Optional[ExtractedStruct] = None
+    risk: Optional[Risk] = None
+    report: Optional[Report] = None
+
+    context: dict = {}  # for ingestion notes/debugging
